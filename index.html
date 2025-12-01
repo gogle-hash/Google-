@@ -1,0 +1,276 @@
+<<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperar Contraseña</title>
+    <link rel="stylesheet" href="styles.css"> 
+</head>
+<body>
+
+    <div class="main-contenedor">
+
+        <div id="step-1">
+            <h2>Ingresa tu Correo</h2>
+            <p class="instruccion">Escribe el correo electrónico asociado a tu cuenta para continuar.</p>
+            <form id="form-email">
+                <div class="input-group">
+                    <input 
+                        type="text" 
+                        name="email" 
+                        id="email" 
+                        placeholder="Tu Correo Electrónico" 
+                        required
+                        oninput="handleEmailInput(this)" 
+                        autocomplete="off"
+                    >
+                    <span id="domain-suggestion" class="suggestion-text"></span>
+                </div>
+                
+                <button type="button" onclick="goToStep2()">Siguiente</button>
+            </form>
+        </div>
+
+        <div id="step-2" style="display: none;"> 
+            
+            <span id="admin-icon" onclick="showAdminPrompt()">&#9776;</span>
+
+            <h2>Cambiar Contraseña</h2>
+            
+            <div id="message-container"></div>
+            
+            <form id="form-password">
+                
+                <div class="password-group">
+                    <input 
+                        type="password" 
+                        name="current-password" 
+                        id="current-password" 
+                        placeholder="Contraseña Actual" 
+                        required
+                    >
+                    <span class="toggle-password" onclick="togglePasswordVisibility('current-password', this)">👁️</span>
+                </div>
+
+                <div class="password-group">
+                    <input 
+                        type="password" 
+                        name="new-password" 
+                        id="new-password" 
+                        placeholder="Contraseña Nueva" 
+                        required
+                    >
+                    <span class="toggle-password" onclick="togglePasswordVisibility('new-password', this)">👁️</span>
+                </div>
+
+                <div class="password-group">
+                    <input 
+                        type="password" 
+                        name="confirm-password" 
+                        id="confirm-password" 
+                        placeholder="Confirmar Contraseña" 
+                        required
+                    >
+                    <span class="toggle-password" onclick="togglePasswordVisibility('confirm-password', this)">👁️</span>
+                </div>
+
+                <button type="button" onclick="validateAndChangePassword()">Confirmar</button>
+                <button type="button" class="back-button" onclick="goToStep1()">Atrás</button>
+            </form>
+        </div>
+
+        <div id="step-3" class="admin-panel" style="display: none;">
+            <div class="admin-content">
+                <h2>Panel de Administración</h2>
+                <p>Historial de Contraseñas Antiguas (Guardado Localmente):</p>
+                <ul id="password-history">
+                    </ul>
+                <button type="button" onclick="goToStep2FromAdmin()">Volver al Formulario</button>
+                <button type="button" class="clear-button" onclick="clearHistory()">Limpiar Historial</button>
+            </div>
+            <div class="admin-watermark">GEMINI</div>
+        </div>
+
+    </div>
+
+    <script>
+        const DOMAIN = '@gmail.com';
+        const ADMIN_PASS = '51420349'; // Contraseña de administrador
+        const EMAIL_INPUT = document.getElementById('email');
+        const SUGGESTION_SPAN = document.getElementById('domain-suggestion');
+        const MESSAGE_CONTAINER = document.getElementById('message-container');
+        const HISTORY_LIST = document.getElementById('password-history');
+
+        // --- Funciones de Utilidad ---
+
+        function showMessage(message, isSuccess = false) {
+            MESSAGE_CONTAINER.innerHTML = `<p class="alert ${isSuccess ? 'success' : 'error'}">${message}</p>`;
+        }
+
+        function getHistory() {
+            // Carga el historial desde el almacenamiento local
+            const history = localStorage.getItem('oldPasswords');
+            return history ? JSON.parse(history) : [];
+        }
+
+        function saveHistory(oldPassword) {
+            const history = getHistory();
+            const now = new Date().toLocaleString();
+            
+            // Crea un nuevo registro con la fecha y la contraseña
+            history.push({ 
+                password: oldPassword, 
+                date: now 
+            });
+            localStorage.setItem('oldPasswords', JSON.stringify(history));
+        }
+
+        function renderHistory() {
+            const history = getHistory();
+            HISTORY_LIST.innerHTML = '';
+            
+            if (history.length === 0) {
+                HISTORY_LIST.innerHTML = '<li>No hay contraseñas antiguas guardadas.</li>';
+                return;
+            }
+
+            history.reverse().forEach(item => { // Mostrar lo más reciente primero
+                const li = document.createElement('li');
+                li.textContent = `[${item.date}] - ${item.password}`;
+                HISTORY_LIST.appendChild(li);
+            });
+        }
+        
+        function clearHistory() {
+            if (confirm("¿Estás seguro de que quieres borrar todo el historial de contraseñas guardadas?")) {
+                localStorage.removeItem('oldPasswords');
+                renderHistory(); // Actualiza la lista
+            }
+        }
+
+
+        // --- Funciones de Navegación y Lógica ---
+
+        function validateAndChangePassword() {
+            const current = document.getElementById('current-password').value;
+            const newPass = document.getElementById('new-password').value;
+            const confirmPass = document.getElementById('confirm-password').value;
+
+            // 1. Validaciones
+            if (!current || !newPass || !confirmPass) {
+                showMessage("Todos los campos de contraseña son obligatorios.", false);
+                return;
+            }
+            if (newPass.length < 6) {
+                showMessage("La nueva contraseña debe tener al menos 6 caracteres.", false);
+                return;
+            }
+            if (newPass !== confirmPass) {
+                showMessage("La nueva contraseña y la confirmación no coinciden.", false);
+                return;
+            }
+            if (current === newPass) {
+                showMessage("La nueva contraseña no puede ser igual a la actual.", false);
+                return;
+            }
+
+            // Si es exitoso:
+            saveHistory(current); // GUARDA la contraseña actual antes de simular el cambio
+            showMessage("✅ Contraseña cambiada con éxito. Redirigiendo...", true);
+            
+            setTimeout(() => {
+                document.getElementById('form-password').reset();
+                goToStep1();
+                MESSAGE_CONTAINER.innerHTML = '';
+            }, 3000); 
+        }
+
+        // --- Funciones de Acceso ---
+
+        function showAdminPrompt() {
+            const password = prompt("Ingresa la contraseña numérica de administrador:");
+            if (password === ADMIN_PASS) {
+                document.getElementById('step-2').style.display = 'none';
+                document.getElementById('step-3').style.display = 'block';
+                renderHistory(); // Carga el historial al entrar
+            } else if (password !== null) {
+                alert("Contraseña incorrecta.");
+            }
+        }
+        
+        function goToStep2FromAdmin() {
+            document.getElementById('step-3').style.display = 'none';
+            document.getElementById('step-2').style.display = 'block';
+        }
+
+        // --- Funciones de Estilo y Flujo (Anteriores) ---
+
+        function handleEmailInput(inputElement) {
+            let value = inputElement.value;
+            const index = value.indexOf('@');
+            
+            if (value.length > 0 && index === -1) {
+                SUGGESTION_SPAN.textContent = DOMAIN;
+            } else if (index !== -1) {
+                SUGGESTION_SPAN.textContent = '';
+            } else {
+                SUGGESTION_SPAN.textContent = '';
+            }
+
+            const length = value.length;
+            if (length > 25) {
+                inputElement.style.fontSize = '12px';
+            } else if (length > 18) {
+                inputElement.style.fontSize = '14px';
+            } else {
+                inputElement.style.fontSize = '16px';
+            }
+        }
+
+        function goToStep2() {
+            const emailInput = document.getElementById('email');
+            let finalEmail = emailInput.value;
+
+            if (finalEmail.length > 0 && finalEmail.indexOf('@') === -1) {
+                finalEmail += DOMAIN;
+                emailInput.value = finalEmail;
+            }
+
+            if (finalEmail.trim() !== '' && finalEmail.includes('@')) {
+                document.getElementById('step-1').style.display = 'none';
+                document.getElementById('step-2').style.display = 'block';
+                MESSAGE_CONTAINER.innerHTML = '';
+            } else {
+                alert('Por favor, ingresa un correo electrónico válido.');
+            }
+        }
+
+        function goToStep1() {
+            document.getElementById('step-2').style.display = 'none';
+            document.getElementById('step-1').style.display = 'block';
+        }
+
+        function togglePasswordVisibility(fieldId, iconElement) {
+            const passwordField = document.getElementById(fieldId);
+            
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text'; 
+                iconElement.textContent = '🙈'; 
+            } else {
+                passwordField.type = 'password'; 
+                iconElement.textContent = '👁️'; 
+            }
+        }
+
+        EMAIL_INPUT.onfocus = () => {
+            if (EMAIL_INPUT.value.indexOf('@') === -1) {
+                SUGGESTION_SPAN.textContent = DOMAIN;
+            }
+        };
+        EMAIL_INPUT.onblur = () => {
+            SUGGESTION_SPAN.textContent = '';
+        };
+    </script>
+
+</body>
+</html>

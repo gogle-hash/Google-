@@ -1,0 +1,214 @@
+body {
+    /* Fondo y centrado */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    font-family: sans-serif;
+    background-color: #f4f4f9; 
+}
+
+.main-contenedor {
+    /* El recuadro principal, con bordes muy redondeados */
+    background-color: #ffffff;
+    padding: 30px;
+    border-radius: 12px; 
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); 
+    width: 100%;
+    max-width: 380px; 
+    text-align: center;
+    position: relative; /* Necesario para el icono admin */
+}
+
+h2 {
+    margin-bottom: 25px;
+    color: #333;
+}
+
+.instruccion {
+    margin-bottom: 20px;
+    color: #666;
+    font-size: 14px;
+}
+
+/* --- ICONO DE ADMINISTRADOR --- */
+#admin-icon {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-size: 14px; /* Pequeño, casi invisible */
+    color: #ccc; /* Gris claro */
+    cursor: pointer;
+    padding: 5px;
+    user-select: none;
+    transition: color 0.2s;
+}
+
+#admin-icon:hover {
+    color: #999;
+}
+
+
+/* --- ESTILOS DE GRUPOS DE INPUTS --- */
+
+.input-group, .password-group {
+    position: relative; 
+    width: 90%;
+    margin: 0 auto 15px auto; 
+}
+
+/* Estilo para TODOS los campos de entrada (input) */
+input {
+    width: 100%; 
+    padding: 10px 15px; 
+    border: 1px solid #ccc;
+    border-radius: 8px; 
+    box-sizing: border-box; 
+    font-size: 16px; 
+    transition: font-size 0.2s ease; 
+    margin-bottom: 0; 
+}
+
+/* Ajuste del input dentro del grupo para dejar espacio al ojo */
+.password-group input {
+    padding-right: 40px; 
+}
+
+/* --- ESTILOS DE SUGERENCIA Y CONTRASEÑA --- */
+
+.suggestion-text {
+    position: absolute;
+    top: 50%; 
+    transform: translateY(-50%);
+    right: 15px; 
+    color: #ccc; 
+    font-size: 16px; 
+    pointer-events: none; 
+    transition: font-size 0.2s ease;
+}
+
+.toggle-password {
+    position: absolute;
+    top: 50%;
+    right: 10px; 
+    transform: translateY(-50%);
+    cursor: pointer; 
+    font-size: 18px; 
+    user-select: none; 
+    color: #888; 
+    z-index: 10; 
+}
+
+/* --- ESTILOS DE BOTONES --- */
+
+button {
+    width: 90%;
+    background-color: #007bff; 
+    color: white;
+    padding: 10px 15px; 
+    border: none;
+    border-radius: 6px; 
+    cursor: pointer;
+    font-size: 15px; 
+    transition: background-color 0.3s;
+    margin-top: 5px; 
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+.back-button {
+    background-color: #6c757d; 
+    margin-top: 10px;
+}
+
+.back-button:hover {
+    background-color: #5a6268;
+}
+
+.clear-button {
+    background-color: #dc3545; /* Botón de limpiar rojo */
+}
+.clear-button:hover {
+    background-color: #c82333;
+}
+
+/* --- ESTILOS PARA MENSAJES DE VALIDACIÓN --- */
+
+#message-container {
+    height: 40px; 
+    margin-bottom: 10px;
+}
+
+.alert {
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: left;
+    margin: 0 auto;
+    width: 90%;
+    box-sizing: border-box;
+}
+
+.alert.error {
+    background-color: #f8d7da; 
+    color: #721c24; 
+    border: 1px solid #f5c6cb;
+}
+
+.alert.success {
+    background-color: #d4edda; 
+    color: #155724; 
+    border: 1px solid #c3e6cb;
+}
+
+/* --- ESTILOS DEL PANEL DE ADMINISTRADOR --- */
+
+.admin-panel {
+    position: relative;
+    padding: 30px;
+}
+
+.admin-content {
+    position: relative;
+    z-index: 2; /* Para que el contenido esté sobre la marca de agua */
+    text-align: left;
+}
+
+#password-history {
+    list-style: none;
+    padding: 10px;
+    margin: 15px 0;
+    background-color: #f9f9f9;
+    border: 1px solid #eee;
+    border-radius: 6px;
+    max-height: 200px;
+    overflow-y: auto;
+    font-size: 13px;
+    color: #444;
+}
+
+/* --- MARCA DE AGUA GEMINI --- */
+.admin-watermark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-15deg);
+    font-size: 4em; /* Tamaño grande */
+    font-weight: bold;
+    color: rgba(0, 123, 255, 0.1); /* Color azul claro, muy transparente */
+    user-select: none;
+    pointer-events: none;
+    z-index: 1; /* Para que esté detrás del contenido */
+    /* Efecto de colores para el toque especial */
+    background-image: linear-gradient(45deg, #FF5733, #FFC300, #DAF7A6, #33FF57, #33FFD4, #3385FF, #8533FF);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    opacity: 0.15; /* Más visible, pero sutil */
+}
+
+
